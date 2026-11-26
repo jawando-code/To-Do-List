@@ -1,44 +1,64 @@
-function save(value) {
 
-    const id = crypto.randomUUID()
-    localStorage.setItem(id,value)
+const taskStorage = () => {
+    const fetch = (key) => {
+            const keyValue = JSON.parse(localStorage.getItem(key))
+            return keyValue;
+    }
 
-    const idList = JSON.parse(localStorage.getItem('allIDS') || "[]")
-    idList.push(id)
-    localStorage.setItem('allIDS', JSON.stringify(idList))
+    const save = (id,value) => {
+            const string = JSON.stringify(value)
+            localStorage.setItem(id,string)
+    }
 
-   
+    const fetchAll = (arr) => {   
+        Object.keys(localStorage).forEach((key) => {
+                const value = localStorage.getItem(key)
+
+                const parse = JSON.parse(value) 
+                arr.push(parse)
+            })
+    }
+
+    return{
+        fetch,
+        save, 
+        fetchAll
+    }
+
 }
 
 
-function getAll() {
-   
-    const list = JSON.parse(localStorage.getItem("allIDs") || "[]");
-
-    return list.map( id => {
-        const raw = localStorage.getItem(id);
-        return raw ? {id:id, ...JSON.parse(raw)} : null;
-    }).filter(Boolean)
-
-}
 
 class captureTask {
-    constructor(
-        task = "unknown",
-        notes = "null",
-        dateCreated = "unknown",
-        dueDate = "unknown",
-        id = "unknown"
-        
-    ){
+        constructor(
+            task, 
+            id
+        ) 
+    
+    {
         this.task = task;
-        this.notes = notes ;
-        this.dateCreated = new Date().getTime() ;
-        this.dueDate = dueDate
-        this.id = crypto.randomUUID()
-
-    }
+        this.id = id
         
+    }
+
 }
 
 
+class captureNote extends captureTask{
+    constructor(task, id, subNote){
+        super(task,id);
+        this.subNote = subNote
+    }
+}
+
+
+
+        // this.dateCreated = dateCreated,
+        // this.dueDate = dueDate;
+        // this.colorTag = colorTag;
+        // this.folder = folder
+        // this.completeStatus = completeStatus;
+
+export {
+taskStorage, captureTask, captureNote
+}

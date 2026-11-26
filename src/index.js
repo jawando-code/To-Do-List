@@ -1,17 +1,12 @@
 import "./style.css"
-import 'material-symbols';
+import "material-symbols";
 
     
 import {renderUIDialogBox} from "./ui.js";
 
 
+// renderUIDialogBox().renderSavedTasksToDom()
+    
 
-
-
-
-
-renderUIDialogBox().openDialog()
-renderUIDialogBox().closeDialog()
-renderUIDialogBox().submit()
 
 

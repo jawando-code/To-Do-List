@@ -183,13 +183,13 @@ h1{
   cursor:text;
 }
 
-.userNotes[data-placeholder]:empty::before{
+.createSubNote[data-placeholder]:empty::before{
   content:attr(data-placeholder);
   color:grey;
   cursor:text;
 }
 
-.userNotes{
+.createSubNote{
   display:flex;
   text-wrap-style: pretty;
   field-sizing: content;
@@ -209,7 +209,7 @@ h1{
  overflow: hidden;
 
 }
-.userNotes:focus{
+.createSubNote:focus{
    color:gray;
   display:flex;
   

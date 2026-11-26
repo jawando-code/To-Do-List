@@ -1,14 +1,11 @@
 
 import {format, formatDistance, formatRelative, subDays} from 'date-fns';
+import {captureTask, captureNote, taskStorage} from "./application.js"
+import{el, mount} from "https://redom.js.org/redom.es.min.js"
 
-
+console.log(el)
 const renderUIDialogBox = () => {
-
-
-   
-    const uiMain = document.querySelector(".uiMain")
- 
-
+    
     const newTaskBox = document.createElement('div');
                 newTaskBox.classList.add("newTaskBox")
 
@@ -17,163 +14,154 @@ const renderUIDialogBox = () => {
                 completedTaskRadioIcon.classList.add("material-symbols-outlined");
                 completedTaskRadioIcon.textContent = "radio_button_unchecked";
                 
-    const createMainTask = document.createElement("div");
-                
+    const createMainTask = document.createElement("div")
                 createMainTask.classList.add('createMainTask')
-                createMainTask.contentEditable = true;
+                createMainTask.contentEditable = 'true';
                 createMainTask.setAttribute('data-placeholder', `Add task...`)
+                createMainTask.setAttribute('data-id', crypto.randomUUID())
                 createMainTask.spellcheck = true;
                 createMainTask.tabIndex = 0;
-                createMainTask.role = "Task-reminder"
+                createMainTask.role = "Task-reminder";
                 createMainTask.ariaPlaceholder = "Add task";
                 createMainTask.textContent = '';
                
-    const userNote = document.createElement("div");
-                userNote.classList.add('userNotes')
-                userNote.contentEditable = true;
-                userNote.setAttribute('data-placeholder', `Add note...`)
-            
-            
-                userNote.role = "Additional Notes";
-                userNote.ariaPlaceholder = "Add note";
-                userNote.placeholder = "Add note..."
-                userNote.textContent = ""
-    
-    
+    const createSubNote = document.createElement("div");
+                createSubNote.classList.add('createSubNote')
+                createSubNote.contentEditable = true;
+                createSubNote.setAttribute('data-placeholder', `Add note...`)
+                createSubNote.role = "Additional Notes";
+                createSubNote.ariaPlaceholder = "Add note";
+                createSubNote.placeholder = "Add note..."
+                createSubNote.textContent = "";    
 
     const moreInfoButton = document.createElement("span")
                 moreInfoButton.classList.add('moreInfoButton')               
                 moreInfoButton.classList.add("material-symbols-outlined");
                 moreInfoButton.textContent = "info";  
 
-
-    // moreInfoButton.addEventListener('click', () => {
-    //     const dialog = document.createElement('dialog');
-    //     dialog.classList.add("extraDialog")
-
-    //     const title = document.createElement('h2');
-    //     title.innerText = "Details"
-    //     title.classList.add('extraDetails')
-
-     
-    // })
-
     const taskAndNoteContainer = document.createElement('div')
-        taskAndNoteContainer.classList.add('taskAndNoteContainer')
+                taskAndNoteContainer.classList.add('taskAndNoteContainer');
+
+    const uiMain = document.querySelector(".uiMain") 
 
 
-    const renderNewTask = () => {    
-    
-            taskAndNoteContainer.append(createMainTask,userNote)
-            newTaskBox.append(completedTaskRadioIcon, taskAndNoteContainer, moreInfoButton)
-            uiMain.append(newTaskBox)
-        
-
-            createMainTask.focus();
-            createMainTask.tescrollTo = 0;
+     const renderNewTaskandEventListen = () => {  
+         taskAndNoteContainer.append(createMainTask,createSubNote)
+                newTaskBox.append(completedTaskRadioIcon, taskAndNoteContainer, moreInfoButton)
+                uiMain.append(newTaskBox);
+                createMainTask.focus();
+                createMainTask.scrollTo = 0;
 
     }
 
-
-
-
-
-     createMainTask.addEventListener('focus', ()=> {
-        createMainTask.scrollTo = 0;
-        userNote.classList.remove('hidden');
-        moreInfoButton.classList.remove('hidden');
-       
+    const renderSavedTasksToDom = () => {    
         
-    })
+        let array = [];
+        taskStorage().fetchAll(array)
+       console.log(array)
 
-    createMainTask.addEventListener('blur', ()=> {
+        for(let i = 0; i < array.length; i++) {
+          let task = array[i].task
+          let subNote = array[i].subNote
+          let key = array[i].key
+        // createSubNote.textContent = subNote;
+        // createMainTask.textContent = task;
+        // createMainTask.dataset.id = key
+        // renderNewTaskandEventListen()
 
+        // }
+        // forEach((array.task) => {
+        //     createMainTask.textContent = ${task}
+        // })
 
-        if(createMainTask.textContent !== ''){
-        createMainTask.scrollTo = 0;
-        userNote.classList.add('hidden');
-        moreInfoButton.classList.add('hidden')
-        } else if(createMainTask.textContent === ''){
-            newTaskBox.remove()
-        }
-    })
-
-    createMainTask.addEventListener('blur', ()=> {
-        moreInfoButton.classList.add('hidden')
-
-        let noteContent = userNote.textContent.trimEnd()
-
-        if(noteContent === ''){
-            console.log('note hidden here')
-            // userNote.classList.add('hidden')
-        }
-    })
-
-    createMainTask.addEventListener('click', ()=>{
-        userNote.classList.remove('hidden')
-    })
-
-    userNote.addEventListener('click', ()=> {
-        userNote.classList.remove('hidden')
-        // moreInfoButton.classList.remove('hidden')
-        userNote.focus()
-
-         userNote.spellcheck = true;
-    })
-
-    userNote.addEventListener('blur', ()=> {
-         userNote.spellcheck = false;
-        if(userNote.textContent.trimEnd() === ''){
+        // forEach((array.subNote) => {
+        //     createSubNote.textContent = ${subNote}
+        // })
         
-        userNote.classList.add('hidden');
 
-        }
-    })
-    userNote.addEventListener('focusout', ()=> {
-        userNote.scrollTo = 0;
-        
-        // moreInfoButton.classList.add('hidden')
-        const orignalNotes = userNote.textContent.trimEnd();
+    }
+}
 
-        if(orignalNotes === ''){
-            userNote.classList.add('hidden')
-            
-            userNote.scrollTo = 0;
-        }
-    })
+     renderSavedTasksToDom()
 
-    // newTaskBox.addEventListener('focus', ()=> {
-    //     moreInfoButton.classList.remove('hidden')
+    
+    taskAndNoteContainer.append(createMainTask,createSubNote)
+                
+    newTaskBox.append(completedTaskRadioIcon, taskAndNoteContainer, moreInfoButton)
+    uiMain.append(newTaskBox);
 
-    // })
-    newTaskBox.addEventListener('blur', ()=> {
-        moreInfoButton.classList.add('hidden')
-    })
-
-
-     createMainTask.addEventListener('hover', () => {
-        moreInfoButton.classList.remove('hidden')
-    })
-
+    createMainTask.focus()
 
    
 
-    
-    createMainTask.addEventListener('focusout', () => {
-        // moreInfoButton.classList.add('hidden')
-        if(userNote.textContent === ''){
-            console.log('here136')
+
+    createMainTask.addEventListener('focus', () => {
+        createMainTask.scrollTo = 0;
+        createSubNote.classList.remove('hidden');
+        moreInfoButton.classList.remove('hidden');    
+    })
+
+    createMainTask.addEventListener('blur', (e) => {
+        if(createMainTask.textContent !== ''){
+            const newId = createMainTask.dataset.id
+            const newTask = new captureTask(`${createMainTask.textContent}`,newId )
             
+            createMainTask.scrollTo = 0;
+            moreInfoButton.classList.add('hidden')
+
+
+            return taskStorage().save(newId, newTask)
+
+            } else if(createMainTask.textContent === ''){
+                newTaskBox.remove()
+                // renderUIDialogBox().renderNewTaskandEventListen()
+                e.preventDefault()
+        
+
         }
     })
-    createMainTask.addEventListener('click', ()=> {
-        userNote.classList.remove('hidden');
+
+    createMainTask.addEventListener('keydown', function(e) {
+            if(e.key === "Enter"){
+              if(createMainTask.textContent !== '' ){
+                renderUIDialogBox().renderNewTaskandEventListen()
+           
+                e.preventDefault()
+                    if(createSubNote.textContent === ''){
+                        createSubNote.classList.add('hidden')
+                    }
+                    
+                        } else {
+                           
+                        return;
+                        
+                    }
+            }
     })
-    
 
-    
+ 
+
+    createSubNote.addEventListener('blur', () => {
+        const subNote = createSubNote.textContent.trim();
+        const taskNote = createMainTask.textContent.trim()
+        const id = createMainTask.dataset.id
+        createSubNote.spellcheck = false;
+
+        if(subNote){
+               const newData = new captureNote(taskNote, id, subNote)
+                return taskStorage().save(id, newData)
+        } else if(!subNote){
+            createSubNote.textContent = '';
+            createSubNote.classList.add('hidden')
+        }
+    })
 
 
+    createSubNote.addEventListener('focus', ()=> {
+        createSubNote.classList.remove('hidden')
+        createSubNote.focus();
+        createSubNote.spellcheck = true;
+    })
 
 
     completedTaskRadioIcon.addEventListener('click', () => {
@@ -189,87 +177,18 @@ const renderUIDialogBox = () => {
         
     })
 
-   
- 
-    createMainTask.addEventListener('blur', () => {
-        
-
-        
-    })
-
-
-    createMainTask.addEventListener('keydown', function(e) {
-            if(e.key === "Enter"){
-              if(createMainTask.textContent !== '' ){
-                // e.preventDefault();
-               
-                    // renderUIDialogBox().renderNewTask()
-                    if(userNote.textContent === ''){
-                        userNote.classList.add('hidden')
-                    }
-                    
-                        } else {
-                           
-                        return;
-                        // createMainTask.focus();
-                    }
-            }
-    })
-
-
-    createMainTask.addEventListener('click', () => {
-        createMainTask.contentEditable = true;
-    })
-    createMainTask.addEventListener('blur', (e) =>  {
-        
-        createMainTask.scrollTop = 0;
-        // createMainTask.textContent = createMainTask.textContent.trim();
-        createMainTask.contentEditable = false;
-        const updatedText = createMainTask.textContent;
-        
-        
-        
-    })
-
-    createMainTask.addEventListener('blur', () => {
-        
-    })
-   
-    completedTaskRadioIcon.addEventListener('click', () => {
-        if(createMainTask.value === ""){
-            div.remove()
-        }
-    })
-    console.log('continous event listening')
-
-
     
-        const userCurrentEntry = createMainTask.textContent.trim();
-        const getUserCurrentEntry = () => userCurrentEntry;
-    
-  
-
-
-
-return{
-    renderNewTask, 
-    
-   getUserCurrentEntry
-}
-
-
-
-
-
-
-
-   
-
-
+    return{
+        renderNewTaskandEventListen, 
+        renderSavedTasksToDom
+    }
 
 }
 
- const checkEntry = () => {
+renderUIDialogBox().renderNewTaskandEventListen()
+
+
+const checkEntry = () => {
     const uiMain = document.querySelector('.uiMain');
 
         uiMain.addEventListener('keydown', function(e){
@@ -287,24 +206,43 @@ return{
 
         
             }
-        })
-
-      
-        
+    })
 
         
 }
 
+
+
 const addTaskButton = document.querySelector('#addtask')
 const uiMain = document.querySelector('.uiMain')
 
+// const config = {
+//     childList: true
+// }
+
+// const callback = function(mutationList, observer){
+//     for(let mutation of mutationList){
+//         if(mutation.type === 'childList') {
+//             console.log('A child node has been added or removed.')
+//         }
+//     }
+// }
+
+// const observer = new MutationObserver(callback);
+// observer.observe(uiMain, config)
+
+
+
 addTaskButton.addEventListener('click', (e)=> {
   
-    renderUIDialogBox().renderNewTask()
+    renderUIDialogBox().renderNewTaskandEventListen()
+    console.log(`Add task render`)
     
   
     
 })
+
+
 
 uiMain.addEventListener('click', ()=> {
    
@@ -312,115 +250,4 @@ uiMain.addEventListener('click', ()=> {
     
 })
 
-// addTaskBtn.addEventListener("click", (e) => {
-    
-    
-//     let currentTask = e.target.closest('.createMainTask')
-//     // let currentText = currentTask.textContent.trim();
-//     let inputs = Array.from(document.querySelectorAll('.createMainTask'));
-//     let currentTaskNode = [...document.querySelectorAll('.createMainTask')].at(-1);
-//     // if(currentText){
-//     //     if(currentText.textContent === ''){
-//     //     currentTask.focus()
-//     //     return;
-//     // }
-//     // else if(currentText.textContent !== ''){
-//     //     addNewTaskFunction()
-//     // }
-// // }
-//     console.log( currentTask + "currents")
-
-//     // let hasEmptyFields = inputs.some(input => input.textContent.trim()  == "");
-//     // console.log(hasEmptyFields)
-    
-//     // if(inputs){
-//     //     uiMain.addEventListener('click', function(e)  {
-//     //             const info = e.target.closest("createMainTask");
-//     //             const button = e.target.closest('.newTask');
-//     //             const hidden = e.target.closest('.hidden')
-             
-//     //             if(info){
-//     //                 console.log(info)
-//     //                 // if(hidden){
-//     //                 //     hidden.classList.remove('hidden')
-//     //                 // }
-//     //             }
-//     //         })    
-        
-//     // }
-   
-
-//     // if(hasEmptyFields) {
-//     //     // let taskAndNoteContainer = document.querySelector(".newTask");
-
-        
-        
-
-//     //     currentTask.addEventListener('focusout', function(e) {
-//     //         console.log("focusout")
-//     //         if(currentTask.textContent.trim() === ""){
-//     //             e.target.closest('.newTask').remove();
-//     //         }
-//     // });
-//     //     console.log(currentTask)
-
-//     //     currentTask.focus()
-        
-    
-
-//     // } else {
-//     //     console.log("not working")
-
-//         // addNewTaskFunction();
-//         // const current = [...document.querySelectorAll('.newTask')].at(-1);
-
-    
-
-//         // current.addEventListener('focusout', () => {
-//         //  if(current.value !== '')return;
-        
-//         // current.remove() 
-//         // return;
-//         //     })
-    
-    
-
-//     checkEntry()
-// // 
-
-   
-// //  e.stopImmediatePropagation()
-  
-    
-//  })
-
-
-
-    function getTaskFromInput(task,description,notes,dueDate,id){
-
-        let a = new captureTask
-        (
-        task =  taskInput.value,
-        description = userDescription.value,
-        notes = userNote.value,
-        dueDate =  userDueDate,
-        id = id
-        )
-
-        const convert = JSON.stringify(a)
-        save(convert)
-
-        console.log(getAll())
-        return;
-
-    }
-
-
-
-
-
-
-
 export{renderUIDialogBox}
-
-
