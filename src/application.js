@@ -13,9 +13,11 @@ const taskStorage = () => {
     const fetchAll = (arr) => {   
         Object.keys(localStorage).forEach((key) => {
                 const value = localStorage.getItem(key)
-
+                
                 const parse = JSON.parse(value) 
+               
                 arr.push(parse)
+                return
             })
     }
 
@@ -32,13 +34,14 @@ const taskStorage = () => {
 class captureTask {
         constructor(
             task, 
-            id
+            id,
+            completedStatus = ''
         ) 
     
     {
         this.task = task;
         this.id = id
-        
+        this.completedStatus = completedStatus
     }
 
 }
