@@ -9,6 +9,7 @@ function createMain(task,completedStatus,id){
 
 
 const uiMain = document.querySelector('.uiMain')
+const currentTask = document.querySelector('.createMainTask')
 
 window.addEventListener('load', () => {
     getSavedCompletionStat()
@@ -20,61 +21,60 @@ const newTaskBox = el('div', {
 
 
 
-const createRadio = el('span', { 
-    'class': 'radio',
-    'textContent': 'radio_button_unchecked',
-    onclick: (e) => {checkRadioButton(),saveState()},
-    
-
-},)
-
-
-createRadio.classList.add('material-symbols-outlined')
-
-    function checkRadioButton () {
-        if(createMain.textContent.trim() === "")return;
-        createRadio.textContent === "radio_button_unchecked" ? createRadio.textContent = "radio_button_checked" : createRadio.textContent = "radio_button_unchecked"
-    }
-    function saveState() {
-
-    const idhere = createMain.dataset.id
-        const fetchObj = taskStorage().fetch(idhere)
-        const text = createMain.textContent.trim();
-        if(text === '') return;
-
-        if(createRadio.textContent === "radio_button_unchecked"){
-            fetchObj.completedStatus = 'unchecked'
-            console.log(fetchObj)
-            taskStorage().save(idhere, fetchObj)
-            return
-        }
-        else if(createRadio.textContent === "radio_button_checked"){
-            fetchObj.completedStatus = 'checked'
-            console.log(fetchObj)
-            taskStorage().save(idhere,fetchObj)
-            return
-        }
-    }
-
-function getSavedCompletionStat() {
-    if(completedStatus){
- if(completedStatus === "unchecked"){
-        const fetch = taskStorage().fetch(id)
-        createRadio.textContent = 'radio_button_unchecked'
-        fetch.completedStatus = "unchecked"
-        taskStorage().save(id, fetch)
-            
-    } else if(completedStatus === 'checked'){
-        const fetch = taskStorage().fetch(id)
-             createRadio.textContent = "radio_button_checked"   
-             fetch.completedStatus = "checked"
-            taskStorage().save(id, fetch)     
-   
+    const createRadio = el('span', { 
+        'class': 'radio',
+        'textContent': 'radio_button_unchecked',
+        onclick: (e) => {checkRadioButton(),saveState()},
         
-    }
 
-}
-}
+    },)
+
+
+    createRadio.classList.add('material-symbols-outlined')
+
+            function checkRadioButton () {
+                if(createMain.textContent.trim() === "")return;
+                createRadio.textContent === "radio_button_unchecked" ? createRadio.textContent = "radio_button_checked" : createRadio.textContent = "radio_button_unchecked"
+            }
+            function saveState() {
+            const idhere = createMain.dataset.id
+                const fetchObj = taskStorage().fetch(idhere)
+                const text = createMain.textContent.trim();
+                if(text === '') return;
+
+                if(createRadio.textContent === "radio_button_unchecked"){
+                    fetchObj.completedStatus = 'unchecked'
+                    console.log(fetchObj)
+                    taskStorage().save(idhere, fetchObj)
+                    return
+                }
+                else if(createRadio.textContent === "radio_button_checked"){
+                    fetchObj.completedStatus = 'checked'
+                    console.log(fetchObj)
+                    taskStorage().save(idhere,fetchObj)
+                    return
+                }
+            }
+
+            function getSavedCompletionStat() {
+                if(completedStatus){
+                    if(completedStatus === "unchecked"){
+                            const fetch = taskStorage().fetch(id)
+                            createRadio.textContent = 'radio_button_unchecked'
+                            fetch.completedStatus = "unchecked"
+                            taskStorage().save(id, fetch)
+                                
+                        } else if(completedStatus === 'checked'){
+                            const fetch = taskStorage().fetch(id)
+                                createRadio.textContent = "radio_button_checked"   
+                                fetch.completedStatus = "checked"
+                                taskStorage().save(id, fetch)     
+                    
+                            
+                        }
+
+                }
+            }
 
 
 const createMain = el('div', {
@@ -139,7 +139,7 @@ const createMain = el('div', {
     }
 
    
-    
+
 
     newTaskBox.append( createRadio, createMain)
     uiMain.append(newTaskBox)
@@ -148,8 +148,9 @@ const createMain = el('div', {
     createMain.scrollTo = 0;
     return
     
+    
 
-}
+} 
 
 
 
@@ -191,218 +192,201 @@ uiMain.addEventListener('keydown', (e) => {
 
 
 
-const renderUIDialogBox = () => {
+// const renderUIDialogBox = () => {
 
-    const newTaskBox = document.createElement('div');
-    newTaskBox.classList.add("newTaskBox");
+//     const newTaskBox = document.createElement('div');
+//     newTaskBox.classList.add("newTaskBox");
 
-    const completedTaskRadioIcon = document.createElement("span")
-    completedTaskRadioIcon.classList.add('radio');
-    completedTaskRadioIcon.classList.add("material-symbols-outlined");
-    completedTaskRadioIcon.textContent = "radio_button_unchecked";
+//     const completedTaskRadioIcon = document.createElement("span")
+//     completedTaskRadioIcon.classList.add('radio');
+//     completedTaskRadioIcon.classList.add("material-symbols-outlined");
+//     completedTaskRadioIcon.textContent = "radio_button_unchecked";
 
-    const createMainTask = document.createElement("div")
-    createMainTask.classList.add('createMainTask')
-    createMainTask.contentEditable = 'true';
-    createMainTask.setAttribute('data-placeholder', `Add task...`)
-    createMainTask.setAttribute('data-id', crypto.randomUUID())
-    createMainTask.spellcheck = true;
-    createMainTask.tabIndex = 0;
-    createMainTask.role = "Task-reminder";
-    createMainTask.ariaPlaceholder = "Add task";
-    createMainTask.textContent = '';
+//     const createMainTask = document.createElement("div")
+//     createMainTask.classList.add('createMainTask')
+//     createMainTask.contentEditable = 'true';
+//     createMainTask.setAttribute('data-placeholder', `Add task...`)
+//     createMainTask.setAttribute('data-id', crypto.randomUUID())
+//     createMainTask.spellcheck = true;
+//     createMainTask.tabIndex = 0;
+//     createMainTask.role = "Task-reminder";
+//     createMainTask.ariaPlaceholder = "Add task";
+//     createMainTask.textContent = '';
 
-    const createSubNote = document.createElement("div");
-    createSubNote.classList.add('createSubNote')
-    createSubNote.contentEditable = true;
-    createSubNote.setAttribute('data-placeholder', `Add note...`)
-    createSubNote.role = "Additional Notes";
-    createSubNote.ariaPlaceholder = "Add note";
-    createSubNote.placeholder = "Add note..."
-    createSubNote.textContent = "";
+//     const createSubNote = document.createElement("div");
+//     createSubNote.classList.add('createSubNote')
+//     createSubNote.contentEditable = true;
+//     createSubNote.setAttribute('data-placeholder', `Add note...`)
+//     createSubNote.role = "Additional Notes";
+//     createSubNote.ariaPlaceholder = "Add note";
+//     createSubNote.placeholder = "Add note..."
+//     createSubNote.textContent = "";
 
-    const moreInfoButton = document.createElement("span")
-    moreInfoButton.classList.add('moreInfoButton')
-    moreInfoButton.classList.add("material-symbols-outlined");
-    moreInfoButton.textContent = "info";
+//     const moreInfoButton = document.createElement("span")
+//     moreInfoButton.classList.add('moreInfoButton')
+//     moreInfoButton.classList.add("material-symbols-outlined");
+//     moreInfoButton.textContent = "info";
 
-    const taskAndNoteContainer = document.createElement('div')
-    taskAndNoteContainer.classList.add('taskAndNoteContainer');
+//     const taskAndNoteContainer = document.createElement('div')
+//     taskAndNoteContainer.classList.add('taskAndNoteContainer');
 
-    const uiMain = document.querySelector(".uiMain")
-
-
-    const renderNewTaskandEventListen = () => {
-        taskAndNoteContainer.append(createMainTask, createSubNote)
-        newTaskBox.append(completedTaskRadioIcon, taskAndNoteContainer, moreInfoButton)
-        uiMain.append(newTaskBox);
-        createMainTask.focus();
-        createMainTask.scrollTo = 0;
-
-    }
+//     const uiMain = document.querySelector(".uiMain")
 
 
-    taskAndNoteContainer.append(createMainTask, createSubNote)
+//     const renderNewTaskandEventListen = () => {
+//         taskAndNoteContainer.append(createMainTask, createSubNote)
+//         newTaskBox.append(completedTaskRadioIcon, taskAndNoteContainer, moreInfoButton)
+//         uiMain.append(newTaskBox);
+//         createMainTask.focus();
+//         createMainTask.scrollTo = 0;
 
-    newTaskBox.append(completedTaskRadioIcon, taskAndNoteContainer, moreInfoButton)
-    uiMain.append(newTaskBox);
-
-    createMainTask.focus()
-
-
-    createMainTask.addEventListener('focus', () => {
-        createMainTask.scrollTo = 0;
-        createSubNote.classList.remove('hidden');
-        moreInfoButton.classList.remove('hidden');
-    })
+//     }
 
 
+//     taskAndNoteContainer.append(createMainTask, createSubNote)
+
+//     newTaskBox.append(completedTaskRadioIcon, taskAndNoteContainer, moreInfoButton)
+//     uiMain.append(newTaskBox);
+
+//     createMainTask.focus()
+
+
+//     createMainTask.addEventListener('focus', () => {
+//         createMainTask.scrollTo = 0;
+//         createSubNote.classList.remove('hidden');
+//         moreInfoButton.classList.remove('hidden');
+//     })
 
 
 
-    createMainTask.addEventListener('blur', (e) => {
-        if (createMainTask.textContent !== '') {
-            createMainTask.spellcheck = false;
-            const newId = createMainTask.dataset.id
-            const newTask = new captureTask(`${createMainTask.textContent}`, newId)
-
-            moreInfoButton.classList.add('hidden')
-            return taskStorage().save(newId, newTask)
 
 
-        } else if (createMainTask.textContent === '') {
-            newTaskBox.remove()
-            e.preventDefault()
+//     createMainTask.addEventListener('blur', (e) => {
+//         if (createMainTask.textContent !== '') {
+//             createMainTask.spellcheck = false;
+//             const newId = createMainTask.dataset.id
+//             const newTask = new captureTask(`${createMainTask.textContent}`, newId)
+
+//             moreInfoButton.classList.add('hidden')
+//             return taskStorage().save(newId, newTask)
 
 
-        }
-    })
-
-    createMainTask.addEventListener('keydown', function (e) {
-        if (e.key === "Enter") {
-            if (createMainTask.textContent !== '') {
-                renderUIDialogBox().renderNewTaskandEventListen()
-
-                e.preventDefault()
-                if (createSubNote.textContent === '') {
-                    createSubNote.classList.add('hidden')
-                }
-
-            } else {
-
-                return;
-
-            }
-        }
-    })
+//         } else if (createMainTask.textContent === '') {
+//             newTaskBox.remove()
+//             e.preventDefault()
 
 
+//         }
+//     })
 
-    createSubNote.addEventListener('blur', () => {
-        const subNote = createSubNote.textContent.trim();
-        const taskNote = createMainTask.textContent.trim()
-        const id = createMainTask.dataset.id
-        createSubNote.spellcheck = false;
+//     createMainTask.addEventListener('keydown', function (e) {
+//         if (e.key === "Enter") {
+//             if (createMainTask.textContent !== '') {
+//                 renderUIDialogBox().renderNewTaskandEventListen()
 
-        if (subNote) {
-            const newData = new captureNote(taskNote, id, subNote)
-            return taskStorage().save(id, newData)
-        } else if (!subNote) {
-            createSubNote.textContent = '';
-            createSubNote.classList.add('hidden')
-        }
-    })
+//                 e.preventDefault()
+//                 if (createSubNote.textContent === '') {
+//                     createSubNote.classList.add('hidden')
+//                 }
 
+//             } else {
 
-    createSubNote.addEventListener('focus', () => {
-        createSubNote.classList.remove('hidden')
-        createSubNote.focus();
-        createSubNote.spellcheck = true;
-    })
+//                 return;
 
-
-    completedTaskRadioIcon.addEventListener('click', () => {
-        const currentSpan = completedTaskRadioIcon.textContent.trim()
-        if (currentSpan === "radio_button_unchecked") {
-            completedTaskRadioIcon.textContent = "radio_button_checked"
-            createMainTask.classList.add('strikethrough')
-        } else {
-            completedTaskRadioIcon.textContent = 'radio_button_unchecked'
-            createMainTask.classList.remove('strikethrough')
-        };
-
-
-    })
-
-
-    return {
-        renderNewTaskandEventListen,
-        // renderSavedTasksToDom
-    }
-
-}
+//             }
+//         }
+//     })
 
 
 
-const checkEntry = () => {
-    const uiMain = document.querySelector('.uiMain');
+//     createSubNote.addEventListener('blur', () => {
+//         const subNote = createSubNote.textContent.trim();
+//         const taskNote = createMainTask.textContent.trim()
+//         const id = createMainTask.dataset.id
+//         createSubNote.spellcheck = false;
 
-    uiMain.addEventListener('keydown', function (e) {
-        if (e.key === "Escape") {
-            const currentTask = e.target.closest(".createMainTask")
-            const wholeTask = e.target.closest(".newTaskBox")
-
-            if (currentTask.value === '') {
-                wholeTask.remove()
-            } else if (currentTask.value !== '') {
-                wholeTask.focusout()
-
-            }
-
-
-
-        }
-    })
+//         if (subNote) {
+//             const newData = new captureNote(taskNote, id, subNote)
+//             return taskStorage().save(id, newData)
+//         } else if (!subNote) {
+//             createSubNote.textContent = '';
+//             createSubNote.classList.add('hidden')
+//         }
+//     })
 
 
-}
+//     createSubNote.addEventListener('focus', () => {
+//         createSubNote.classList.remove('hidden')
+//         createSubNote.focus();
+//         createSubNote.spellcheck = true;
+//     })
+
+
+//     completedTaskRadioIcon.addEventListener('click', () => {
+//         const currentSpan = completedTaskRadioIcon.textContent.trim()
+//         if (currentSpan === "radio_button_unchecked") {
+//             completedTaskRadioIcon.textContent = "radio_button_checked"
+//             createMainTask.classList.add('strikethrough')
+//         } else {
+//             completedTaskRadioIcon.textContent = 'radio_button_unchecked'
+//             createMainTask.classList.remove('strikethrough')
+//         };
+
+
+//     })
+
+
+//     return {
+//         renderNewTaskandEventListen,
+//         // renderSavedTasksToDom
+//     }
+
+// }
+
+
+
+// const checkEntry = () => {
+//     const uiMain = document.querySelector('.uiMain');
+
+//     uiMain.addEventListener('keydown', function (e) {
+//         if (e.key === "Escape") {
+//             const currentTask = e.target.closest(".createMainTask")
+//             const wholeTask = e.target.closest(".newTaskBox")
+
+//             if (currentTask.value === '') {
+//                 wholeTask.remove()
+//             } else if (currentTask.value !== '') {
+//                 wholeTask.focusout()
+
+//             }
+
+
+
+//         }
+//     })
+
+
+// }
 
 
 
 const addTaskButton = document.querySelector('#addtask')
 
-
-// const config = {
-//     childList: true
-// }
-
-// const callback = function(mutationList, observer){
-//     for(let mutation of mutationList){
-//         if(mutation.type === 'childList') {
-//             console.log('A child node has been added or removed.')
-//         }
-//     }
-// }
-
-// const observer = new MutationObserver(callback);
-// observer.observe(uiMain, config)
-
-
-
 addTaskButton.addEventListener('click', (e) => {
+    const mainTasks = [...document.querySelectorAll('.createMainTask')];
+    const checkIfInputsEmpty = mainTasks.some( (mainTask) =>  mainTask.textContent == "")
 
+    if(checkIfInputsEmpty == true) return;
     createMain()
+    
+    for(let i = 0; i < mainTasks.length; i++){
+        // console.log(mainTasks[i].textContent.trim())
+        
+    }
 
+   
 
+})   
+    
 
-})
-
-
-
-uiMain.addEventListener('click', () => {
-
-    checkEntry()
-
-})
-
-export { renderUIDialogBox }
+export { renderSaved }

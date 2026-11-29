@@ -2,7 +2,7 @@ import "./style.css"
 import "material-symbols";
 
     
-import {renderUIDialogBox} from "./ui.js";
+import {renderSaved} from "./ui.js";
 
 
 // renderUIDialogBox().renderSavedTasksToDom()
