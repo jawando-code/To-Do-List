@@ -1,67 +1,63 @@
+const allTasks = []
 
 const taskStorage = () => {
+    
     const fetch = (key) => {
-            const keyValue = JSON.parse(localStorage.getItem(key))
-            return keyValue;
-    }
+        const getAllTasks = JSON.parse(localStorage.getItem('myTask') || "[]")
+        let findKey = getAllTasks.find(task => task.id === key)
+        if(findKey){
+            return findKey
+        }
+            
+        }
 
-    const save = (id,value) => {
-            const string = JSON.stringify(value)
-            localStorage.setItem(id,string)
-    }
+    const save = (key,value) => {
 
-    const fetchAll = (arr) => {   
-        Object.keys(localStorage).forEach((key) => {
-                const value = localStorage.getItem(key)
-                
-                const parse = JSON.parse(value) 
-               
-                arr.push(parse)
+        const getAllTasks = JSON.parse(localStorage.getItem("myTasks") || "[]")
+        
+        const createTask = (id, value) => {
+            return{ id, taskValue: value
+            }
+        }
+
+        const getID = getAllTasks.find(task => task.id === key)
+            if(getID){
+                getID.taskValue = value
+                getID
+            localStorage.setItem('myTasks', JSON.stringify(getAllTasks))
+            return
+            } else if(!getID){
+                const t1 = createTask(key,value)
+
+                getAllTasks.push(t1)
+                localStorage.setItem('myTasks', JSON.stringify(getAllTasks) );
                 return
-            })
+            }
+
+    }
+
+   
+    const fetchAll = () => {   
+        const getAllTasks = JSON.parse(localStorage.getItem('myTasks') || "[]");
+        
+        if(getAllTasks){
+            return getAllTasks
+        }        
+            
     }
 
     return{
         fetch,
         save, 
         fetchAll
-    }
+        }
 
 }
 
 
 
-class captureTask {
-        constructor(
-            task, 
-            id,
-            completedStatus = ''
-        ) 
-    
-    {
-        this.task = task;
-        this.id = id
-        this.completedStatus = completedStatus
-    }
 
-}
-
-
-class captureNote extends captureTask{
-    constructor(task, id, subNote){
-        super(task,id);
-        this.subNote = subNote
-    }
-}
-
-
-
-        // this.dateCreated = dateCreated,
-        // this.dueDate = dueDate;
-        // this.colorTag = colorTag;
-        // this.folder = folder
-        // this.completeStatus = completeStatus;
 
 export {
-taskStorage, captureTask, captureNote
+    taskStorage
 }
