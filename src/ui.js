@@ -352,7 +352,7 @@ const createFolder = ( folderName,folderIco, getId) => {
             'spellcheck': "false",
             'contenteditable': 'true',
             onkeypress : (e) => { if(e.key === "Enter"){e.preventDefault() } },
-             onclick : (e) => {folderContent.spellcheck = true },
+             onclick : (e) => {folderContent.spellcheck = true},
             onblur : (e) => {folderContent.spellcheck = false, updateFolderJSON()},
             'id':getId
 
@@ -377,15 +377,20 @@ const createFolder = ( folderName,folderIco, getId) => {
             icon.textContent = 'open_folder'
         }       
 
-        
+       
         function updateFolderJSON(id){
+            
+
             let idMe = folderContent.id;
             let text = folderContent.textContent;
-            let iconVa = icon.textContent;
+            let iconVa = icon.textContent.trim();
     
                let currentFolder = folderStorage().fetch(idMe)
-                if(currentFolder === '')return;
+                if(text === ''){
+                    folderContent.textContent = currentFolder.folderName;
 
+                    
+                }
                 // currentFolder.folderName = text;
                     folderStorage().saveFolder(idMe,text)
                 
