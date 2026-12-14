@@ -1,80 +1,33 @@
-
 import { format, formatDistance, formatRelative, subDays } from 'date-fns';
-import {  taskStorage } from "./application.js"
 import { ar } from 'date-fns/locale';
 import { el, mount, text, setAttr, setChildren } from 'redom';
+import { Calendar,motion,time } from 'vanilla-calendar-pro';
+import 'vanilla-calendar-pro/styles/core.css';
+import 'vanilla-calendar-pro/styles/themes/dark/time.css';
+import {  folderStorage, taskStorage } from "./application.js";
+// import { update } from 'autosize';
 
 
 
-function createMain(task,completedStatus,id){
+function createTask(task,completedStatus,id){
 
-
-const uiMain = document.querySelector('.uiMain')
-const currentTask = document.querySelector('.createMainTask')
-
-window.addEventListener('load', () => {
-    getSavedCompletionStat()
-})
-
-    const newTaskBox = el('div', {
-        'class': "newTaskBox"
+    const uiMain = document.querySelector('.uiMain')
+    const folders = document.querySelectorAll('.folder')
+    window.addEventListener('load', () => {
+            getSavedCompletionStat()        
     })
 
-    const createRadio = el('span', { 
-        'class': 'radio',
-        'textContent': 'radio_button_unchecked',
-        onclick: (e) => {checkRadioButton(),saveState()},
-        },)
-    createRadio.classList.add('material-symbols-outlined')
+    
+    const taskContainerBox = el('div', {
+            'class': "taskContainerBox",
+            onmouseover: (e) => {showOptions()},
+            onmouseout: (e) => {hideOptions()},
+            onfocus: (e) => {showOptions()},
+            onblur: (e) => {hideOptions()},
+    })
 
 
-        function checkRadioButton () {
-                if(createMain.textContent.trim() === "")return;
-                createRadio.textContent === "radio_button_unchecked" ? createRadio.textContent = "radio_button_checked" : createRadio.textContent = "radio_button_unchecked"
-            }
-            function saveState() {
-            const idhere = createMain.dataset.id
-                const fetchObj = taskStorage().fetch(idhere)
-                const get = taskStorage().fetchAll()
-            
-
-                if(createRadio.textContent === "radio_button_unchecked"){
-                    fetchObj.taskValue.status = 'unchecked'
-                    fetchObj
-                    taskStorage().save(idhere,fetchObj)
-                    return
-                }
-                else if(createRadio.textContent === "radio_button_checked"){
-                    fetchObj.taskValue.status = 'checked'
-                    fetchObj
-                    taskStorage().save(idhere,fetchObj)
-                    return
-                }
-            }
-
-            function getSavedCompletionStat() {
-                if(completedStatus){
-                    if(completedStatus === "unchecked"){
-                            const fetch = taskStorage().fetch(id)
-                            createRadio.textContent = 'radio_button_unchecked'
-                            fetch.completedStatus = "unchecked"
-                            taskStorage().save(id, fetch)
-                                
-                        } else if(completedStatus === 'checked'){
-                            const fetch = taskStorage().fetch(id)
-                                createRadio.textContent = "radio_button_checked"   
-                                fetch.completedStatus = "checked"
-                                taskStorage().save(id, fetch)     
-                    
-                            
-                        }
-
-                }
-            }
-
-
-
-const createMain = el('div', {
+    const createMain = el('div', {
         'class': "createMainTask",
         'data-placeholder': "Add task...",
         'contenteditable': true,
@@ -83,67 +36,89 @@ const createMain = el('div', {
         'tabIndex': 0,
         'ariaPlaceholder': "Add task",
         'textContent': "",
-        
-        onfocus: (e) => {focus(), getData()},
-        onblur : (e) => {uiUpdate(), saveDataToLocal()}
+        onfocus: (e) => {add_spellcheck(), getData(), showOptions()},
+        onblur : (e) => {remove_spellcheck(), saveDataToLocal(),removeFromLocal()}
 
 
                 
     },)
 
-    function getID() {
-        if(id){
-            return id;
-        } else if(!id){
-            return crypto.randomUUID()
+        function getID() {
+            if(id){
+                return id;
+            } else if(!id){
+                return crypto.randomUUID()
+            }
         }
-    }
 
+        function showOptions() {
+            deleteButton.classList.remove('invisible')
+            createCalendar.classList.remove('invisible')
 
-    function focus(){
-         createMain.spellcheck = true;
-        createMain.contentEditable = true
-    }
-
-
-    function uiUpdate() {
-        createMain.spellcheck = false;
-        createMain.contentEditable = false
-    }
-
-    function saveDataToLocal() {
-        
-         const key = createMain.dataset.id;
-         const textData = createMain.textContent.trim()
-        
-
-        function createValues (task,status) {
-            return {
-                 task,status}
+            return
         }
+
+        function hideOptions() {
+            deleteButton.classList.add('invisible')
+            createCalendar.classList.add('invisible')
+            return
+
+        }
+
+        function add_spellcheck(){
+            createMain.spellcheck = true;
+            createMain.contentEditable = true
+        }
+
+
+        function remove_spellcheck() {
+            createMain.spellcheck = false;
+            createMain.contentEditable = false
+        }
+
+        function saveDataToLocal() {
+            
+            const key = createMain.dataset.id;
+            const textData = createMain.textContent.trim()
+            if(textData){
+                
+                taskStorage().save(key,textData, 'uncompleted')
+            }
+        }
+        function removeFromLocal(e) {
+            const textData = createMain.textContent.trim()
+            const id = createMain.dataset.id;
+            
+            if(textData === ""){
+            
+            taskStorage().removeFromStore(id)
+            taskContainerBox.remove()
+            hr.remove()
+            
+            }
+        }
+
+
+       
         function statusCheck() {
             if(createRadio.textContent === 'radio_button_unchecked'){
+                
                 return "uncompleted"
             }
             else if(createRadio.textContent === "radio_button_checked"){
+                      
                 return "completed"
+          
             }
         }
-        
-        if(textData !== ''){
-        const status  = statusCheck()
-        const task = createValues(textData,status)
-       
-        const save = taskStorage().save(key,task)
-        }
+
          
-    }
+    
 
 
     function getData() {
         const id = createMain.dataset.id
         const key = taskStorage().fetch(id);
-        // const task = createMain.textContent; 
         
     }
 
@@ -151,14 +126,109 @@ const createMain = el('div', {
         createMain.textContent = `${task}`;
     }
 
-   
 
 
-    newTaskBox.append( createRadio, createMain)
-    uiMain.append(newTaskBox)
+
+    const createRadio = el('span', { 
+                'class': 'radio',
+                'textContent': 'radio_button_unchecked',
+                onclick: (e) => {checkRadioButton(),saveState()},
+                },)
+                createRadio.classList.add('material-symbols-outlined')
+
+
+                function checkRadioButton () {
+                    const checkText = createMain.textContent.trim()
+                        if(checkText === '')return;
+                        createRadio.textContent === "radio_button_unchecked" ? createRadio.textContent = "radio_button_checked" : createRadio.textContent = "radio_button_unchecked"
+                        if(createRadio.textContent === 'radio_button_unchecked'){
+                                  createMain.classList.remove('strikethrough')
+                        } else if(createRadio.textContent === 'radio_button_checked'){
+                                      createMain.classList.add('strikethrough')
+                        }
+                    }
+
+                function saveState() {
+                    const key = createMain.dataset.id;
+                    const checkText = createMain.textContent.trim()
+                    const fetchObj = taskStorage().fetch(key)
+                    // console.log(fetchObj)
+                    // console.log(key)
+                
+            
+                    if(createRadio.textContent === "radio_button_unchecked"){
+                            fetchObj.details.status = 'uncompleted'
+                            
+                            taskStorage().save(key,checkText, "uncompleted")
+                            return
+                        }
+                        else if(createRadio.textContent === "radio_button_checked"){
+                            fetchObj.details.status = 'completed'
+                            
+                        
+                            taskStorage().save(key,checkText, "completed")
+                            return
+                        }
+                    }
+
+                    function getSavedCompletionStat() {
+                        if(completedStatus){
+                            if(completedStatus === "uncompleted"){
+                                    
+                                    createRadio.textContent = 'radio_button_unchecked'
+                                    
+                                    
+                                        
+                                } else if(completedStatus === 'completed'){
+                                    const fetch = taskStorage().fetch(id)
+                                        createRadio.textContent = "radio_button_checked"   
+                                       createMain.classList.add('strikethrough');
+                                       
+
+                        }
+                        }
+                    }
+
+
+
+
+   const createCalendar = el('span',{
+        'class':'material-symbols-outlined',   
+        'textContent':'calendar_add_on',
+         'id' : 'ss' + crypto.randomUUID(),
+        })
+        createCalendar.classList.add('span')
+        createCalendar.classList.add('invisible')
+
+    const hr = el('hr',{
+        'class': 'hr'
+    })
+    const deleteButton = el('span', {
+            'class' : 'invisible',
+            'textContent' : 'delete',
+            onclick: (e) => {remove()}
+        })
+        deleteButton.classList.add('material-symbols-outlined');
+        deleteButton.classList.add('delete-button')
+      
+
+        function remove(e){
+            // e.preventDefault()
+            const key = createMain.dataset.id;
+            taskStorage().removeFromStore(key)
+            
+            taskContainerBox.remove()
+            hr.remove()
+        }
+
+        
+        // deleteButton.classList.add('hidden')
+    taskContainerBox.append( createRadio, createMain, createCalendar,deleteButton)
+    uiMain.append(taskContainerBox,hr)
     if(createMain.textContent == ''){createMain.focus()}
     
     createMain.scrollTo = 0;
+    
     return
     
     
@@ -169,12 +239,12 @@ const createMain = el('div', {
 
 function renderSaved() {
     let savedTasks = taskStorage().fetchAll()
-    if(savedTasks){
+    if(savedTasks.length !== 0){
     for(let i = 0; i < savedTasks.length; i++) {
        
-        createMain(savedTasks[i].taskValue.task, savedTasks[i].taskValue.status, savedTasks[i].id )
+        createTask(savedTasks[i].details.task, savedTasks[i].details.status, savedTasks[i].id )
     }
-    createMain()
+    createTask()
     
     return
     }
@@ -188,17 +258,20 @@ const uiMain = document.querySelector('.uiMain')
 
 uiMain.addEventListener('keydown', (e) => {
     const currentTask = e.target.closest('.createMainTask')
+    const allTasks = [...document.querySelectorAll('.createMainTask')]
+    const checkIfInputsEmpty = allTasks.some((mainTask) => mainTask.textContent === '')
+
     if(e.key === "Enter"){
         e.preventDefault()
-
-        if(currentTask.textContent !== ''){
-
-            currentTask.blur()
-            createMain()
-            e.preventDefault();
-            return;
-        }       
-
+        
+        if(checkIfInputsEmpty === false) {
+            createTask()
+            
+         }       
+        else if(checkIfInputsEmpty === true){
+            
+            
+        }
 
     }
 })
@@ -212,11 +285,234 @@ addTaskButton.addEventListener('click', (e) => {
     const checkIfInputsEmpty = mainTasks.some( (mainTask) =>  mainTask.textContent == "")
 
     if(checkIfInputsEmpty == true) return;
-    createMain()
+    createTask()
     
    
 
 })   
     
+
+const test = document.querySelector('#test')
+const spans = document.querySelectorAll('.span')
+
+const options = {
+    
+}
+
+spans.forEach((span)=> {
+
+    span.addEventListener('click', (e) => {
+        const getSpanID = e.target.closest('.span').id
+       
+        const id = "#" + getSpanID
+
+         console.log(id)
+            new Calendar(`${id}`, {
+            extensions: [time],
+            inputMode: true,
+            onClickDate: (self) => {
+        console.log(self.context.selectedDates)
+    
+    }}).init()
+        span.click()
+})
+})
+
+
+
+
+
+
+const addFolderBtn = document.getElementById('add-folder')
+const getDialog = document.getElementById('dialog')
+const cancelDialog = document.getElementById('cancel-btn')
+const getDataFromDialog = document.getElementById('enter-button')
+const dialogInput = document.querySelector('.input')
+const folderContainer = document.querySelector('.folder-container');
+const folderTab = document.querySelector('.folder-container')
+addFolderBtn.addEventListener('click', () => {
+    getDialog.showModal()
+    dialogInput.focus() ; 
+   
+})
+
+
+
+
+
+
+const createFolder = ( folderName,folderIco, getId) => {
+    
+    const parentDiv =  document.querySelector('.folder-item-1').parentNode;
+    const folderHold = document.querySelector('.folder-item-1')
+
+
+        const folderContent = el('div', {
+            'class' : 'folder',
+            'spellcheck': "false",
+            'contenteditable': 'true',
+            onkeypress : (e) => { if(e.key === "Enter"){e.preventDefault() } },
+             onclick : (e) => {folderContent.spellcheck = true },
+            onblur : (e) => {folderContent.spellcheck = false, updateFolderJSON()},
+            'id':getId
+
+        })
+
+
+        const folderItem = el('div', {
+            'class': 'folder-item',
+            onblur : (e) => {updateFolderJSON()}
+        })
+
+        const icon = el('span', {
+            'class': 'material-symbols-outlined',
+            'conenteditable': false,
+
+        })
+        icon.classList.add('folder-icon')
+
+         if(folderIco){
+        icon.textContent = folderIco
+        } else if(folderIco === null){
+            icon.textContent = 'open_folder'
+        }       
+
+        
+        function updateFolderJSON(id){
+            let idMe = folderContent.id;
+            let text = folderContent.textContent;
+            let iconVa = icon.textContent;
+    
+               let currentFolder = folderStorage().fetch(idMe)
+                if(currentFolder === '')return;
+
+                // currentFolder.folderName = text;
+                    folderStorage().saveFolder(idMe,text)
+                
+                 return;
+            }
+        
+        
+
+
+        folderContent.textContent = folderName;
+        folderContent.dataset.id = getId
+        
+
+
+        folderItem.append(icon,folderContent);
+
+        parentDiv.insertBefore(folderItem, folderHold)
+        return;
+
+}
+
+
+let iconValue;
+
+const icons = document.querySelectorAll('.icons')
+
+    icons.forEach((icon) => {
+        icon.addEventListener('click', () => {
+          
+            icons.forEach(el => el.classList.remove('selected') )
+              icon.classList.add('selected');
+              dialogInput.focus();
+
+            return iconValue = icon.textContent
+        })
+
+      
+    })
+
+    
+      icons.forEach((icon) => {
+            icon.addEventListener('dblclik', () => {
+                icons.forEach(el => el.classList.remove('selected'))
+            })
+        })
+
+getDataFromDialog.addEventListener('click', (e) => {
+    // const folder = document.querySelector('.folder')
+
+     const inputText = dialogInput.value;
+    if(!inputText){
+        dialogInput.focus()
+        return;
+    }
+
+let iconVal;
+
+const icon = document.querySelector('.icons.selected')
+    if(icon){
+        iconVal = icon.textContent; 
+
+        } else if(!icon){
+            iconVal = "folder_open"
+
+        }
+
+    const makeId = crypto.randomUUID()
+    createFolder(inputText, iconVal, makeId)
+    // console.log(folder)
+    // folderStorage().saveFolder(, inputText, iconVal)
+    getDialog.close();
+    dialogInput.value = "";
+    iconValue = '';
+    icons.forEach(el => el.classList.remove('selected') )
+    folderStorage().saveFolder( makeId,inputText, iconVal);
+
+    return;
+})
+
+getDialog.addEventListener('keypress', (e) => {
+
+    if(e.key === "Enter"){
+         const inputText = dialogInput.value;
+    if(!inputText){
+        dialogInput.focus()
+        return;
+    }
+
+let iconVal;
+
+const icon = document.querySelector('.icons.selected')
+    if(icon){
+        iconVal = icon.textContent; 
+
+        } else if(!icon){
+            iconVal = "folder_open"
+
+        }
+
+    const makeId = crypto.randomUUID()
+    createFolder(inputText, iconVal, makeId)
+    // console.log(folder)
+    // folderStorage().saveFolder(, inputText, iconVal)
+    getDialog.close();
+    dialogInput.value = "";
+    iconValue = '';
+    icons.forEach(el => el.classList.remove('selected') )
+    folderStorage().saveFolder( makeId,inputText, iconVal);
+
+    return;
+    
+    }
+
+
+
+
+})
+
+cancelDialog.addEventListener('click', () => {
+    getDialog.close()
+    dialogInput.value = "";
+    iconValue = '';
+    icons.forEach(el => el.classList.remove('selected') )
+})
+
+
+
+// updateUserFolder()
 
 export { renderSaved }

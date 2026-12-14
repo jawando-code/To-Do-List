@@ -34,6 +34,8 @@
     "autosize": "^6.0.1",
     "date-fns": "^4.4.0",
     "material-symbols": "^0.47.6",
-    "redom": "^4.3.0"
+    "pro": "^0.3.0",
+    "redom": "^4.3.0",
+    "vanilla-calendar-pro": "^3.4.2"
   }
 }

@@ -7,25 +7,80 @@
     <link rel="stylesheet" href="./style.css" >
 </head>
 <body>
-    <div class="navbar">
-        <div class="internal-header">
-              <h1>Tasks</h1>
-              <div class="notification menu-pill"></div>
-              <div class="notification2 menu-pill"></div>
-        </div>
-            <div class="taskbar-container">
-                    <button class="buttons" alt="search-button"><span class="material-symbols-outlined">Search</span>  </button>    
-                    <button class="show-completed" alt="show completed notes"><span class="material-symbols-outlined">visibility</span> </button>
-                    <button class="trash" alt="get deleted notes"><span class="material-symbols-outlined">delete</span>/button>
+    <div class="backdrop">
+        <div class="navbar">
+            <!-- <div></div> -->
+            <div class="internal-header">
+
+                  <h1 class="task-h1">Tasks</h1>
             </div>
-    </div>        
-       
-                
-        <div class="uiMain"></div>
-         <div class="container">
-                <button id="addtask"><span class="material-symbols-outlined" alt="add to-do button">add</span>
-</button>
-        <h6>Bin</h6>
+            <div class="taskbar-container">
+                <button id="addtask"><span class="material-symbols-outlined" alt="add to-do button">add</span></button>
+                <button id="more"><span class='material-symbols-outlined options' alt='display more options'>more_horiz</span></button>
+                <div class="hidden">
+                    <button class="buttons" alt="search-button"><span class="material-symbols-outlined">Search</span>  </button>
+                    <button class="show-completed" alt="show completed notes"><span class="material-symbols-outlined">visibility</span> </button>
+                    <button class="trash" alt="get deleted notes"><span class="material-symbols-outlined">delete</span></button>
+                </div>
+            </div>
+        </div>
+        <div class="ui-parent-container">
+            
+             <div class="folderTab">
+                <div class="folder-container">  
+                    
+                    <div class="folder-hold">
+                        <div class="folder-item">
+                            <span class="folder-icon material-symbols-outlined">folder_open</span>
+                            <div class="folder">All Tasks</div>
+                            
+                        </div>
+                        <div class="folder-item-1"></div>
+                    </div>
+                    <div class="folder-item-2">
+                        <span class="folder-icon material-symbols-outlined  visibility='hidden' ">create_new_folder</span>
+                        <div class="folder" id="add-folder">Add folder</div>
+                        
+                    </div>
+                </div>
+            </div>
+             <div class="uiMain"></div>
+                <dialog id="dialog">
+                    <p>Add folder</p>
+                    <input class="input" placeholder="Enter folder name" type="alphanumeric" autocapitalize="words">
+                    <p>Choose icon</p>
+                    <div class="user-icons">
+                        
+                        <span class="icons material-symbols-outlined">work</span>
+                        <span class="icons material-symbols-outlined">run_circle</span>
+                        <span class="icons material-symbols-outlined">build</span>
+                        <span class="icons material-symbols-outlined">sports_esports</span>
+                        <span class="icons material-symbols-outlined">rocket_launch</span>
+                        <span class="icons material-symbols-outlined">group</span>
+                        <span class="icons material-symbols-outlined">cognition_2</span>
+                        <span class="icons material-symbols-outlined">plane_contrails</span>
+                        <span class="icons material-symbols-outlined">self_improvement</span>
+                        <span class="icons material-symbols-outlined">compare_arrows</span>
+                        <span class="icons material-symbols-outlined">deployed_code</span>
+                        <span class="icons material-symbols-outlined">flag</span>
+                        <span class="icons material-symbols-outlined">shopping_cart </span>
+                        <span class="icons material-symbols-outlined">construction</span>
+                        <span class="icons material-symbols-outlined">manufacturing</span>
+                        
+                    </div>
+                    <div class='dialog-btns'>
+
+                        <button id="cancel-btn">Cancel</button>
+                        <button id="enter-button">Enter</button>
+                    </div>
+                </dialog>
+             
+        </div>
+        
+        
+        
+        
+    </div>
        
 </body>
 <script type="module" src="./index.js"></script>
