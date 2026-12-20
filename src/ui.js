@@ -7,17 +7,38 @@ import 'vanilla-calendar-pro/styles/themes/dark/time.css';
 import {  folderStorage, taskStorage } from "./application.js";
 // import { update } from 'autosize';
 
+const windowLoad = (()=> { 
+window.addEventListener('load', () => {
+        getUserFolders()
+        return;
+    })
+
+      function getUserFolders() {
+            let fetch =  folderStorage().fetchAllFolders()
+            console.log(fetch.length)
+            if(fetch.length !== 0){
+            for(let i = 0; i < fetch.length; i++){
+                    createFolder(fetch[i].folderName, fetch[i].folderIcon, fetch[i].id)
+                    
+                }
+                return;
+            }
+        }
+})()
 
 
-function createTask(task,completedStatus,id){
+function createTask(task,completedStatus,id,fold){
 
     const uiMain = document.querySelector('.uiMain')
     const folders = document.querySelectorAll('.folder')
-    window.addEventListener('load', () => {
-            getSavedCompletionStat()        
-    })
-
     
+
+    window.addEventListener('load', () => {
+            getSavedCompletionStat() 
+                   
+    })
+   
+
     const taskContainerBox = el('div', {
             'class': "taskContainerBox",
             onmouseover: (e) => {showOptions()},
@@ -51,6 +72,16 @@ function createTask(task,completedStatus,id){
             }
         }
 
+        function getDataFolder() {
+            const checkFolder = document.querySelector('[selected-folder="true"]').children[1]
+            const folderName = checkFolder.textContent
+            if(fold){
+            createMain.setAttribute('folder', fold)
+            } else{
+                createMain.setAttribute('folder', folderName)
+            }
+        }
+
         function showOptions() {
             deleteButton.classList.remove('invisible')
             createCalendar.classList.remove('invisible')
@@ -64,6 +95,7 @@ function createTask(task,completedStatus,id){
             return
 
         }
+    
 
         function add_spellcheck(){
             createMain.spellcheck = true;
@@ -76,14 +108,31 @@ function createTask(task,completedStatus,id){
             createMain.contentEditable = false
         }
 
+        
+
         function saveDataToLocal() {
-            
+            const checkFolder = document.querySelector('[selected-folder="true"]').children[1]
+            const folderName = checkFolder.textContent
+     
+
             const key = createMain.dataset.id;
+            let status;
+            function statusCheck() {
+            if(createRadio.textContent === 'radio_button_unchecked'){
+                
+               return status = "uncompleted"
+            }
+            else if(createRadio.textContent === "radio_button_checked"){
+                      
+               return status = "completed"
+          
+            }
+        }
             const textData = createMain.textContent.trim()
             if(textData){
-                
-                taskStorage().save(key,textData, 'uncompleted')
-            }
+                statusCheck()
+                taskStorage().save(key,textData, status, folderName)
+                            }
         }
         function removeFromLocal(e) {
             const textData = createMain.textContent.trim()
@@ -189,6 +238,20 @@ function createTask(task,completedStatus,id){
                         }
                     }
 
+            function getDataFolder() {
+                    const checkFolder = document.querySelector('[selected-folder="true"]').children[1]
+                    const folderName = checkFolder.textContent
+                    if(fold){
+                    createMain.setAttribute('folder', fold)
+                    } else{
+                        createMain.setAttribute('folder', folderName)
+                    }
+        }
+
+        getDataFolder()
+
+                  
+
 
 
 
@@ -228,6 +291,8 @@ function createTask(task,completedStatus,id){
     if(createMain.textContent == ''){createMain.focus()}
     
     createMain.scrollTo = 0;
+    const ev = new Event('taskcreate');
+    console.log(ev)
     
     return
     
@@ -242,7 +307,7 @@ function renderSaved() {
     if(savedTasks.length !== 0){
     for(let i = 0; i < savedTasks.length; i++) {
        
-        createTask(savedTasks[i].details.task, savedTasks[i].details.status, savedTasks[i].id )
+        createTask(savedTasks[i].details.task, savedTasks[i].details.status, savedTasks[i].id, savedTasks[i].details.folder)
     }
     createTask()
     
@@ -350,9 +415,9 @@ const createFolder = ( folderName,folderIco, getId) => {
         const folderContent = el('div', {
             'class' : 'folder',
             'spellcheck': "false",
-            'contenteditable': 'true',
+            // 'contenteditable': 'true',
             onkeypress : (e) => { if(e.key === "Enter"){e.preventDefault() } },
-             onclick : (e) => {folderContent.spellcheck = true},
+             ondblclick : (e) => {folderContent.spellcheck = true},
             onblur : (e) => {folderContent.spellcheck = false, updateFolderJSON()},
             'id':getId
 
@@ -516,6 +581,28 @@ cancelDialog.addEventListener('click', () => {
     icons.forEach(el => el.classList.remove('selected') )
 })
 
+
+
+const load = (() => {
+
+document.addEventListener('click', (event) => {
+    const folder = event.target.closest('.folder-item');
+    const allFolders = document.querySelectorAll('.folder-item')
+    if(folder){
+        
+        allFolders.forEach((folder) => {
+            folder.classList.remove('selected-folder') 
+            folder.removeAttribute('selected-folder')
+            
+        });
+        
+        folder.classList.add('selected-folder');
+        folder.setAttribute('selected-folder', 'true')
+        createTask()
+    }
+})
+
+} ) ()
 
 
 // updateUserFolder()

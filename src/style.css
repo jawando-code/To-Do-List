@@ -550,10 +550,13 @@ align-self: center;
 
 .folder-item:is(:hover), .folder-item-2:is(:hover){
   transition: 0.0s;
-  background-color: oklch(29.744% 0.00552 157.202);
-  color:oklch(0.65 0.22 180);
+  /* background-color: oklch(29.744% 0.00552 157.202);*/
+   background-color:oklch(65.831% 0.00702 197.575); 
+  color: oklch(19.799% 0.00314 197.3);
   padding:6px;
 }
+
+/* .folder-item */
 
 .folder-item-2{
   font-size:(var(--step--1));
@@ -653,4 +656,8 @@ align-self: center;
   color:oklch(62.254% 0.15801 152.924);
     border: solid 1px oklch(53.63% 0.13342 153.549);
 
+}
+
+.selected-folder{
+  background-color: oklch(62.254% 0.15801 152.924);
 }

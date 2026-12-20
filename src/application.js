@@ -88,9 +88,9 @@ const folderStorage = () => {
     const getFolders =  JSON.parse(localStorage.getItem('myFolders') || "[]");
 
     const  fetchAllFolders = () => {
-        if(getFolders){
-            return getFolders;
-        }
+       
+        return getFolders;
+        
 
     }
 
