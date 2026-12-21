@@ -167,7 +167,9 @@ h1{
 
 } */
 
-
+.uiMain.scroller{
+  scrollbar-color:oklch(65.831% 0.00702 197.575);
+}
 .ui-parent-container{
   display:flex;
 
@@ -343,7 +345,7 @@ h1{
 .createMainTask:hover:not(:focus){
  transition: 0.4s ease-in-out;
  /* color:white; */
- color:oklch(44.953% 0.01009 168.637)
+ color:oklch(0.65 0.22 180);
 }
 
 .createMainTask[data-placeholder]:empty::before{
@@ -397,7 +399,7 @@ h1{
 
 .hr{
   border:none;
-  height: 0.3px;
+  height: 0.1px;
   background-color: oklch(65.831% 0.00702 197.575);
   margin:0 auto;
   text-align: center;
@@ -414,13 +416,6 @@ h1{
 }
 
 
-.taskContainerBox{
-  display:flex;
-  align-items:center;
-  padding-right:24px;
-  /* width: 90%;; */
-
-}
 
 .taskContainerBox:hover{
 
@@ -445,11 +440,21 @@ align-self: center;
   right:var(--step-4);
 }
 
-.taskbar-container{
+.taskContainerBox{
   
   display:flex;
-  justify-content:center;
+  flex-direction: column;
+  /* justify-content:flex-start; */
   padding-right:24px;  
+  width:100;
+}
+
+.doc{
+    display:flex;
+  justify-content:center;
+  padding-right:24px; 
+  width:100%; 
+  flex-grow:1;
 }
 .folderTab{
   will-change: transform; 
