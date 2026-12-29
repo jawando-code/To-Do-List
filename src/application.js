@@ -28,7 +28,7 @@ const taskStorage = () => {
         }
     }    
 
-    const save = (ids, tasks, stats, folder) => {
+    const save = (ids, tasks, stats, folder,subNotes) => {
     
         if(!folder){
         folder = "default"
@@ -36,7 +36,7 @@ const taskStorage = () => {
         class Task{
             constructor(id, {task,status}){
                 this.id = id
-                this.details = {task,status,folder}
+                this.details = {task,status,folder,subNotes}
             }
          }   
 
@@ -48,11 +48,12 @@ const taskStorage = () => {
         if(findID){
             findID.details.task = tasks;
             findID.details.status = stats;
+            findID.details.notes = subNotes;
             findID
             localStorage.setItem('myTasks', JSON.stringify(getAllTasks))
             return;
       } else {
-            const newTask = new Task (ids, {task: tasks, status:stats, folder:'default'} );
+            const newTask = new Task (ids, {task: tasks, status:stats, note:subNotes, folder:'default'} );
             console.log(newTask)
             getAllTasks.push(newTask)
         
@@ -60,6 +61,24 @@ const taskStorage = () => {
             return
       }
 
+    }
+
+    const getNote = (id, note) => {
+        const getAllTasks = JSON.parse(localStorage.getItem('myTasks') || "[]");
+        const getId = getAllTasks.find(task => task.id = id);
+        return getId;
+    }
+    const saveNote = (id,note) => {
+        const getAllTasks = JSON.parse(localStorage.getItem('myTasks') || "[]");
+        const getId = getAllTasks.find(task => task.id === id);
+        if(getId){
+            getId.details.notes = note
+            console.log(getId.details.notes)
+            localStorage.setItem('myTasks', JSON.stringify(getAllTasks))
+        }
+        else {
+            return;
+        }
     }
         
 
@@ -78,6 +97,8 @@ const taskStorage = () => {
         fetch,
         removeFromStore,
         save, 
+        getNote,
+        saveNote,
         fetchAll
         }
 
@@ -139,7 +160,7 @@ const folderStorage = () => {
     }
 
     const removeFolder = (id, folderName) => {
-        const findFolder = getFolders.find(folder === folderName ) 
+        const findFolder = getFolders.find(folder => folder === folderName ) 
 
         const folderIndex = getFolders.indexOf(findFolder)
         getFolders.splice(folderIndex,1)

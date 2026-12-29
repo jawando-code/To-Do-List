@@ -8,10 +8,46 @@ import {  folderStorage, taskStorage } from "./application.js";
 // import { update } from 'autosize';
 
 
+const run = (()  => {
+window.addEventListener("remove", (e) => {
+    const folderHold = document.querySelector('.folder-hold')
+    const main = document.querySelector('.main-folder');
+    const folder = document.getElementById('d9ca43da-b281-4d19-8467-c5f255e94d8b')
+    function simulateFullClick(element){
+        ['mousedown', 'mouseup', 'click'].forEach(eventType => {
+            element.dispatchEvent(new MouseEvent(eventType, {
+            bubbles: true,
+            cancelable: true,
+            view: window
+        }))} )
+    }
+
+    simulateFullClick(main)
+ 
+    if(folder){
+        const rect = main.getBoundingClientRect();
+        const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2)
+        console.log(hit)
+       console.log(main);
+        simulateFullClick(main)
+        main.click()
+    //    console.log(el.getBoundingClientRect())
+    hit.click()
+    }
+    })
+ 
+})()
+
+
+ 
+
+
 const createFolder = ( folderName,folderIco, getId) => {
     
     const parentDiv =  document.querySelector('.folder-item-1').parentNode;
     const folderHold = document.querySelector('.folder-item-1')
+
+ 
 
 
         const folderContent = el('div', {
@@ -28,7 +64,10 @@ const createFolder = ( folderName,folderIco, getId) => {
 
         const folderItem = el('div', {
             'class': 'folder-item',
-            onblur : (e) => {updateFolderJSON()}
+            onblur : (e) => {updateFolderJSON()},
+            onmouseover: (e) => {show()},
+            onmouseout: (e) => {hide()}
+            // onclick: j
         })
 
         const icon = el('span', {
@@ -36,6 +75,20 @@ const createFolder = ( folderName,folderIco, getId) => {
             'conenteditable': false,
 
         })
+
+        const deleteBtn = el('span', {
+            'class': "material-symbols-outlined",
+            'textContent': 'delete',
+            // onclick : (e) => {clickMain()}
+            
+        })
+        deleteBtn.classList.add('invisible')
+        deleteBtn.classList.add('folder-delete')
+
+        deleteBtn.addEventListener('click', () => {
+           queryDelete()
+            })
+
         icon.classList.add('folder-icon')
 
          if(folderIco){
@@ -44,6 +97,48 @@ const createFolder = ( folderName,folderIco, getId) => {
             icon.textContent = 'open_folder'
         }       
 
+       function show() {
+            deleteBtn.classList.remove('invisible')
+       }
+
+       function hide() {
+         deleteBtn.classList.add('invisible')
+       }
+
+       function queryDelete() {
+            
+            const name = folderContent.textContent
+            const allTasks = document.querySelectorAll(`.createMainTask[folder='${name}']`)
+            const allHolders = document.querySelectorAll(`.taskContainerBox[folder="${name}"]`) 
+      
+        let deletion = new Event('remove', {
+                    bubbles:true,
+                    cancelable:true,
+                })
+            let query = confirm("Deleting will remove all tasks associated with this folder. Continue?")
+           
+            if(query === true){
+                
+               allTasks.forEach((task)=> {
+                    task.remove()
+
+                })
+                allHolders.forEach((holder) => {
+                    holder.remove()
+                })
+
+                folderItem.dispatchEvent(deletion) 
+                folderItem.remove()
+                
+                
+                        
+                return 
+                
+            } else {
+                console.log("No")
+            }
+        }
+
        
         function updateFolderJSON(id){
             
@@ -51,6 +146,7 @@ const createFolder = ( folderName,folderIco, getId) => {
             let idMe = folderContent.id;
             let text = folderContent.textContent;
             let iconVa = icon.textContent.trim();
+
     
                let currentFolder = folderStorage().fetch(idMe)
                 if(text === ''){
@@ -72,7 +168,7 @@ const createFolder = ( folderName,folderIco, getId) => {
         
 
 
-        folderItem.append(icon,folderContent);
+        folderItem.append(icon,folderContent,deleteBtn);
 
         parentDiv.insertBefore(folderItem, folderHold)
         return;
@@ -105,7 +201,7 @@ window.addEventListener('load', () => {
 
 
 
-function createTask(task,completedStatus,id,fold){
+function createTask(task,completedStatus,id,fold, note){
 
     const uiMain = document.querySelector('.uiMain')
     const folders = document.querySelectorAll('.folder')
@@ -136,7 +232,7 @@ function createTask(task,completedStatus,id,fold){
         'tabIndex': 0,
         'ariaPlaceholder': "Add task",
         'textContent': "",
-        onfocus: (e) => {add_spellcheck(), getData(), showOptions()},
+        onfocus: (e) => {add_spellcheck(), getData(), showOptions(), showNotes()},
         onblur : (e) => {remove_spellcheck(), saveDataToLocal(),removeFromLocal()}
 
 
@@ -187,8 +283,17 @@ function createTask(task,completedStatus,id,fold){
             createMain.contentEditable = false
         }
 
-        
+        function showNotes() {
+            createNotes.classList.remove('hidden')
+        }
 
+        function hideNotes() {
+
+            let text = createNotes.textContent.trim()
+            if(text === ''){
+            createNotes.classList.add('hidden')
+            }
+        }
         function saveDataToLocal() {
             const checkFolder = document.querySelector('[selected-folder="true"]').children[1]
             const folderName = checkFolder.textContent
@@ -317,25 +422,51 @@ function createTask(task,completedStatus,id,fold){
                         }
                     }
 
-            function getDataFolder() {
-                    const checkFolder = document.querySelector('[selected-folder="true"]').children[1]
-                    const folderName = checkFolder.textContent
-                    if(fold){
-                    createMain.setAttribute('folder', fold)
-                    taskContainerBox.setAttribute('folder', fold )
-                    } else {
-                        createMain.setAttribute('folder', folderName)
-                        taskContainerBox.setAttribute('folder', folderName )
-                    }
-        }
+            
 
         getDataFolder()
 
                   
     
+   const createNotes= el('div', {
+        'class' : 'notes',
+        
+        'data-placeholder' : 'Add note..',
+        'contenteditable' : true,
+        onclick : (e) => {showNotesForEdit()},
+        onblur : (e) => {hideNotes(), saveNote(), createNotes.spellcheck = false;},
+        
+   })
+        createNotes.classList.add('hidden')
+        createNotes.addEventListener('keydown', (e) => {
+            if(e.key === "Enter"){
+                // saveNote()
+            }
+        })
+   function showNotesForEdit() {
+        createNotes.classList.remove('hidden');
+        createNotes.focus()
+   }
+   function saveNote() {
+        
+        let key = createMain.dataset.id;
+        let note = createNotes.textContent.trim();
+
+        if(note !== ""){
+            console.log('note working',key, note)
+            taskStorage().saveNote(key,note)
+        
+        }
+   }
    
 
-
+   (() => {
+        if(note){
+         createNotes.textContent = note;
+            createNotes.classList.remove('hidden')
+            return;    
+        }
+    })()
    const createCalendar = el('span',{
         'class':'material-symbols-outlined',   
         'textContent':'calendar_add_on',
@@ -368,9 +499,42 @@ function createTask(task,completedStatus,id,fold){
         
         // deleteButton.classList.add('hidden')
     const doc = document.createElement('div');
-        doc.classList.add('doc')    
+        doc.classList.add('doc') 
+        dataTag()   
+
+
+
+
+        function getDataFolder() {
+                    const checkFolder = document.querySelector('[selected-folder="true"]').children[1]
+                    const folderName = checkFolder.textContent
+                    if(fold){
+                    createMain.setAttribute('folder', fold)
+                    taskContainerBox.setAttribute('folder', fold )
+                    
+                    } else {
+                        createMain.setAttribute('folder', folderName)
+                        taskContainerBox.setAttribute('folder', folderName )
+                      
+
+
+                    }
+        }
+
+    function dataTag() {
+        const checkFolder = document.querySelector('[selected-folder="true"]').children[1]
+        const folderName = checkFolder.textContent
+        if(fold){
+            doc.setAttribute('folder', fold)
+
+        } else {
+            doc.setAttribute('folder', folderName)
+        }
+    }
+
+
     doc.append( createRadio, createMain, createCalendar,deleteButton)
-    taskContainerBox.append(doc,hr)
+    taskContainerBox.append(doc,createNotes, hr)
     uiMain.append(taskContainerBox)
     if(createMain.textContent == ''){createMain.focus()}
     
@@ -389,7 +553,7 @@ function renderSaved() {
     if(savedTasks.length !== 0){
     for(let i = 0; i < savedTasks.length; i++) {
        
-        createTask(savedTasks[i].details.task, savedTasks[i].details.status, savedTasks[i].id, savedTasks[i].details.folder)
+        createTask(savedTasks[i].details.task, savedTasks[i].details.status, savedTasks[i].id, savedTasks[i].details.folder, savedTasks[i].details.notes)
     }
     createTask()
     
@@ -407,11 +571,28 @@ uiMain.addEventListener('keydown', (e) => {
     const currentTask = e.target.closest('.createMainTask')
     const allTasks = [...document.querySelectorAll('.createMainTask')]
     const checkIfInputsEmpty = allTasks.some((mainTask) => mainTask.textContent === '')
+    const createNotes = document.querySelectorAll('.notes')
+    let focusLog = [];
+    let focusStatus = false;
 
+    
     if(e.key === "Enter"){
         e.preventDefault()
+        createNotes.forEach((note) => {
+            const focus = document.activeElement === note
+            if(focus === true) {focusLog.push(focus)};
+            
+        })
+        ;
+        (() => {if (focusLog.length > 0) {
+    
+            focusStatus = true;
+        }
+        })()
+
+        console.log(focusStatus)
         
-        if(checkIfInputsEmpty === false) {
+        if(checkIfInputsEmpty === false && focusStatus === false) {
             createTask()
             
          }       
@@ -605,7 +786,7 @@ folderTab.addEventListener('click', (event) => {
     const allFolders = document.querySelectorAll('.folder-item')
     const text = specifyFolder;
 
-    if(specifyFolder) {console.log(specifyFolder )};
+  
 
     if(folder){
         
@@ -637,9 +818,14 @@ folderTab.addEventListener('click', (event) => {
     }
 })
 
+
+
 } ) ()
 
 
 // updateUserFolder()
+
+
+
 
 export { renderSaved }

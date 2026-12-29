@@ -323,6 +323,10 @@ h1{
   line-clamp:1;
   overflow: hidden;
   transition: 0.3s;
+   
+   
+
+  
 
 }
 
@@ -337,10 +341,14 @@ h1{
   -webkit-line-clamp:unset;
   line-clamp: unset;
   color:white;
+   border: solid 3px red;
+
+  
 }
 
 .createMainTask:focus-visible{
-  border: 5px oklch(0.65 0.22 180)
+  border: 5px oklch(0.65 0.22 180);
+  
 }
 .createMainTask:hover:not(:focus){
  transition: 0.4s ease-in-out;
@@ -454,7 +462,7 @@ align-self: center;
   justify-content:center;
   padding-right:24px; 
   width:100%; 
-  flex-grow:1;
+  /* flex-grow:1; */
 }
 .folderTab{
   will-change: transform; 
@@ -540,16 +548,18 @@ align-self: center;
    line-break:none;
    gap:24px;
    padding:6px;
+
   /* width:300px; */
 }
 
 
 
-.folder-item{
+.folder-item:not(:first-child){
   
    /* overflow: hidden;
    white-space:nowrap;
    text-overflow:ellipsis; */
+     /* justify-content: space-between; */
   
 }
 
@@ -592,6 +602,21 @@ align-self: center;
 
 }
 
+.folder-delete{
+  /* align-self:flex-end; */
+}
+
+.folder-item >.folder-delete{
+  /* align-self:flex-end; */
+  justify-self:flex-end;
+  margin-left:auto;
+     padding-right:20px;
+}
+
+.folder-delete{
+  /* background-color: oklch(54.975% 0.22337 29.001 / 0.253); */
+  color:oklch(54.975% 0.22337 29.001);
+}
 .span:hover{
   background-color: oklch(47.333% 0.11734 153.657 / 0.333);
   color:oklch(47.333% 0.11734 153.657);
@@ -666,3 +691,46 @@ align-self: center;
 .selected-folder{
   background-color: oklch(62.254% 0.15801 152.924);
 }
+.notes{
+  font-family: 'HelveticaNeueCyr-Roman';
+  text-wrap-style: pretty;
+  color:oklch(100% 0.00011 271.152 / 0.381);
+  field-sizing:content;
+  text-wrap-style:pretty;
+  padding-left:2px;
+  border-right: 200px;
+  overflow:hidden;
+  display:-webkit-box;
+  min-height: var(--step-0);
+  font-size:var(--step--1);
+  
+  line-clamp:2;
+  -webkit-line-clamp:2;
+    -webkit-box-orient:vertical;
+  overflow:hidden;
+  padding-left: 60px;
+  white-space: pre-wrap;
+  
+}
+
+.notes:focus{
+  font-family: 'HelveticaNeueCyr-Roman';
+  display:-webkit-box;
+  text-wrap-style: pretty;
+  color:oklch(99.524% 0.00245 167.619);
+  background-color: oklch(25.107% 0.00455 17.116 / 0.381);
+  line-clamp:10;
+  -webkit-line-clamp: 10;
+  -webkit-box-orient:vertical;
+  outline:none;
+  white-space:pre-wrap;
+  
+}
+
+.notes[data-placeholder]:empty::before{
+
+  content:attr(data-placeholder);
+  color:grey;
+  cursor:text;
+}
+
