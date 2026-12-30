@@ -1,4 +1,4 @@
-import { format, formatDistance, formatRelative, subDays } from 'date-fns';
+import { format, formatDistance, formatDistanceToNow, formatDuration, formatRelative, subDays } from 'date-fns';
 import { ar } from 'date-fns/locale';
 import { el, mount, text, setAttr, setChildren } from 'redom';
 import { Calendar,motion,time } from 'vanilla-calendar-pro';
@@ -120,15 +120,21 @@ const createFolder = ( folderName,folderIco, getId) => {
             if(query === true){
                 
                allTasks.forEach((task)=> {
-                    task.remove()
+                let key = task.dataset.id
+                taskStorage().removeFromStore(key)
+                
+                task.remove()
+                    
 
                 })
                 allHolders.forEach((holder) => {
                     holder.remove()
                 })
+                folderStorage().removeFolder(folderItem.dataset.id)
 
                 folderItem.dispatchEvent(deletion) 
                 folderItem.remove()
+                
                 
                 
                         
@@ -430,7 +436,6 @@ function createTask(task,completedStatus,id,fold, note){
     
    const createNotes= el('div', {
         'class' : 'notes',
-        
         'data-placeholder' : 'Add note..',
         'contenteditable' : true,
         onclick : (e) => {showNotesForEdit()},
@@ -441,6 +446,7 @@ function createTask(task,completedStatus,id,fold, note){
         createNotes.addEventListener('keydown', (e) => {
             if(e.key === "Enter"){
                 // saveNote()
+                
             }
         })
    function showNotesForEdit() {
@@ -471,7 +477,10 @@ function createTask(task,completedStatus,id,fold, note){
         'class':'material-symbols-outlined',   
         'textContent':'calendar_add_on',
          'id' : 'ss' + crypto.randomUUID(),
+         
         })
+
+        
         createCalendar.classList.add('span')
         createCalendar.classList.add('invisible')
 
@@ -503,7 +512,11 @@ function createTask(task,completedStatus,id,fold, note){
         dataTag()   
 
 
+    const calendarLog = el('div',{
+        'class' : 'calendar-log'
 
+    })
+        calendarLog.classList.add('hidden')
 
         function getDataFolder() {
                     const checkFolder = document.querySelector('[selected-folder="true"]').children[1]
@@ -534,7 +547,7 @@ function createTask(task,completedStatus,id,fold, note){
 
 
     doc.append( createRadio, createMain, createCalendar,deleteButton)
-    taskContainerBox.append(doc,createNotes, hr)
+    taskContainerBox.append(doc,createNotes, calendarLog, hr)
     uiMain.append(taskContainerBox)
     if(createMain.textContent == ''){createMain.focus()}
     
@@ -626,11 +639,12 @@ const spans = document.querySelectorAll('.span')
 const options = {
     
 }
-
+const calendarLog = document.querySelector('.calendar-log')
 spans.forEach((span)=> {
 
     span.addEventListener('click', (e) => {
         const getSpanID = e.target.closest('.span').id
+         console.log(getSpanID)
        
         const id = "#" + getSpanID
 
@@ -639,8 +653,20 @@ spans.forEach((span)=> {
             extensions: [time],
             inputMode: true,
             onClickDate: (self) => {
-        console.log(self.context.selectedDates)
-    
+                let date = self.context.selectedDates;
+        console.log(self.context.selectedDates, "Calender")
+
+        let dateFormat = (formatDistanceToNow(
+            date,
+            {includeSeconds: false}
+        ))
+        let wordFormat = (format(
+            date,"EEEE, MMMM do, yyyy", 
+            {includeSeconds:false}
+        ))
+       
+        calendarLog.textContent = `Due ${wordFormat}, ${dateFormat} time.`; 
+        calendarLog.classList.remove('hidden')
     }}).init()
         span.click()
 })

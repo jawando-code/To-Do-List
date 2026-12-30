@@ -691,10 +691,11 @@ align-self: center;
 .selected-folder{
   background-color: oklch(62.254% 0.15801 152.924);
 }
-.notes{
+.notes, .calendar-log{
   font-family: 'HelveticaNeueCyr-Roman';
   text-wrap-style: pretty;
-  color:oklch(100% 0.00011 271.152 / 0.381);
+ color:oklch(45.952% 0.00637 197.388);
+  
   field-sizing:content;
   text-wrap-style:pretty;
   padding-left:2px;
@@ -734,3 +735,6 @@ align-self: center;
   cursor:text;
 }
 
+.calendar-log{
+  color:oklch(46.76% 0.18309 28.227 / 0.809); 
+}
