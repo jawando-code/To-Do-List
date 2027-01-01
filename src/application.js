@@ -159,7 +159,7 @@ const folderStorage = () => {
         }
     }
 
-    const removeFolder = (id, folderName) => {
+    const removeFolder = (folderName) => {
         const findFolder = getFolders.find(folder => folder === folderName ) 
 
         const folderIndex = getFolders.indexOf(findFolder)

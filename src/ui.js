@@ -1,6 +1,6 @@
 import { format, formatDistance, formatDistanceToNow, formatDuration, formatRelative, subDays } from 'date-fns';
 import { ar } from 'date-fns/locale';
-import { el, mount, text, setAttr, setChildren } from 'redom';
+import { el, mount, text, setAttr, setChildren, html } from 'redom';
 import { Calendar,motion,time } from 'vanilla-calendar-pro';
 import 'vanilla-calendar-pro/styles/core.css';
 import 'vanilla-calendar-pro/styles/themes/dark/time.css';
@@ -130,7 +130,7 @@ const createFolder = ( folderName,folderIco, getId) => {
                 allHolders.forEach((holder) => {
                     holder.remove()
                 })
-                folderStorage().removeFolder(folderItem.dataset.id)
+                folderStorage().removeFolder(folderItem.textContent)
 
                 folderItem.dispatchEvent(deletion) 
                 folderItem.remove()
@@ -228,6 +228,20 @@ function createTask(task,completedStatus,id,fold, note){
             onblur: (e) => {hideOptions()},
     })
 
+
+    const calendarLog = el('div',{
+        'class' : 'calendar-log',
+        onclick : (e) => {getUserDate()}
+
+    })
+        // calendarLog.classList.add('hidden')
+
+    
+
+
+
+    
+   
 
     const createMain = el('div', {
         'class': "createMainTask",
@@ -512,11 +526,7 @@ function createTask(task,completedStatus,id,fold, note){
         dataTag()   
 
 
-    const calendarLog = el('div',{
-        'class' : 'calendar-log'
-
-    })
-        calendarLog.classList.add('hidden')
+    
 
         function getDataFolder() {
                     const checkFolder = document.querySelector('[selected-folder="true"]').children[1]
@@ -640,10 +650,18 @@ const options = {
     
 }
 const calendarLog = document.querySelector('.calendar-log')
+const allCalendarLogs = document.querySelectorAll('.calendar-log')
+const runLog = (() => {
+    console.log(allCalendarLogs.length)
+})()
 spans.forEach((span)=> {
 
     span.addEventListener('click', (e) => {
+        
+        const getSpan = e.target.closest('.span')
         const getSpanID = e.target.closest('.span').id
+        const getParent = getSpan.parentNode.parentNode
+        const userCalenderDisplay = getParent.children[2];
          console.log(getSpanID)
        
         const id = "#" + getSpanID
@@ -664,9 +682,9 @@ spans.forEach((span)=> {
             date,"EEEE, MMMM do, yyyy", 
             {includeSeconds:false}
         ))
-       
-        calendarLog.textContent = `Due ${wordFormat}, ${dateFormat} time.`; 
-        calendarLog.classList.remove('hidden')
+        console.log(getParent)
+        userCalenderDisplay.textContent = `Due ${wordFormat}, ${dateFormat} time.`;
+        
     }}).init()
         span.click()
 })
